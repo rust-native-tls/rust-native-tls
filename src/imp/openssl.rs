@@ -326,7 +326,9 @@ impl TlsConnector {
         }
 
         #[cfg(target_os = "android")]
-        load_android_root_certs(&mut connector)?;
+        if !builder.disable_built_in_roots {
+            load_android_root_certs(&mut connector)?;
+        }
 
         Ok(TlsConnector {
             connector: connector.build(),
