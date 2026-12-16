@@ -325,8 +325,11 @@ impl TlsConnector {
             connector.set_alpn_protos(&alpn_wire_format(&builder.alpn)?)?;
         }
 
+        // Skip Android system CAs when built-in roots are disabled.
         #[cfg(target_os = "android")]
-        load_android_root_certs(&mut connector)?;
+        if !builder.disable_built_in_roots {
+            load_android_root_certs(&mut connector)?;
+        }
 
         Ok(TlsConnector {
             connector: connector.build(),
